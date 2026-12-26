@@ -1,7 +1,7 @@
 {
 	"name": "pi-roam-compaction",
-	"version": "0.2.0",
-	"description": "Global auto-compaction policy, configurable in its Settings face (defaults: 330k target, 30k background offset, 30k verbatim tail).",
+	"version": "0.2.1",
+	"description": "Global auto-compaction policy, configurable in its Settings face (defaults: 300k target, 30k background offset, 30k verbatim tail).",
 	"exports": {
 		"./contract.ts": "./contract.ts"
 	},

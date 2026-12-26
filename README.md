@@ -5,19 +5,19 @@ A Pi Roam plugin: one global auto-compaction policy for every session and every 
 
 ## Defaults
 
-- working context target: **330k tokens**
-- background compaction starts **30k tokens earlier** (around 300k)
+- working context target: **300k tokens**
+- background compaction starts **30k tokens earlier** (around 270k)
 - the newest **30k tokens** are kept verbatim after a compaction
 - each model's context window is unchanged
 
 The Settings face offers presets for the three values:
 
-- **Target tokens:** 200k, 300k, 400k (the current 330k default stays shown until changed)
-- **Background offset:** 20k, 30k, 50k
-- **Keep recent tokens:** 20k, 30k, 50k
+- **Target tokens:** 200k, 300k, 400k
+- **Background offset:** 20k, 30k, 40k
+- **Keep recent tokens:** 20k, 30k, 40k
 
 A picked value saves at once. **Background offset** is how many tokens *before* the target background compaction
-starts (200k target + 20k offset → background starts at 180k). Values outside the presets remain visible in the picker
+starts (200k target + 20k offset → background starts at 180k; 400k target + 40k offset → 360k). Values outside the presets remain visible in the picker
 and can be set through the kind's `configure` method.
 
 ## How it works

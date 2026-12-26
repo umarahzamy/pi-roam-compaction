@@ -9,7 +9,7 @@ export type CompactionPolicy = {
 
 /** The policy used before the Compaction policy thing is read. */
 export const DEFAULT_COMPACTION: CompactionPolicy = {
-	targetTokens: 330_000,
+	targetTokens: 300_000,
 	backgroundTokens: 30_000,
 	keepRecentTokens: 30_000,
 };

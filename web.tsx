@@ -20,10 +20,10 @@ import { messages } from "./messages.ts";
 const TARGET_PRESETS = [200_000, 300_000, 400_000] as const;
 
 /** Background offsets offered, in tokens. */
-const BACKGROUND_PRESETS = [20_000, 30_000, 50_000] as const;
+const BACKGROUND_PRESETS = [20_000, 30_000, 40_000] as const;
 
 /** Verbatim tails offered, in tokens. */
-const KEEP_RECENT_PRESETS = [20_000, 30_000, 50_000] as const;
+const KEEP_RECENT_PRESETS = [20_000, 30_000, 40_000] as const;
 
 const formatTokens = (tokens: number): string => `${tokens / 1000}k`;
 

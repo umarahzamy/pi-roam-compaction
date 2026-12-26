@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1]
+
+### Changed
+
+- Default target changed from 330k to 300k tokens.
+- Background offset and keep-recent presets changed from 50k to 40k, keeping the 10% spacing with the 200k / 300k / 400k targets.
+
 ## [0.2.0]
 
 ### Added

@@ -29,7 +29,7 @@ test("computes reserveTokens from each model's context window", () => {
 		backgroundTokens: DEFAULT_COMPACTION.backgroundTokens,
 		keepRecentTokens: DEFAULT_COMPACTION.keepRecentTokens,
 	});
-	assert.equal(overrides["provider-a/five-hundred-k"]?.reserveTokens, 170_000);
+	assert.equal(overrides["provider-a/five-hundred-k"]?.reserveTokens, 200_000);
 	assert.equal(overrides["provider-b/large"]?.reserveTokens, 4_194_304 - DEFAULT_COMPACTION.targetTokens);
 	assert.equal(overrides["provider-a/too-small"], undefined);
 });

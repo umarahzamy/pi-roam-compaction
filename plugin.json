@@ -1,8 +1,8 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "umarahzamy.compaction",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"title": "Compaction policy",
-	"description": "Global auto-compaction policy, configurable in its Settings face (defaults: 330k target, 30k background offset, 30k verbatim tail).",
+	"description": "Global auto-compaction policy, configurable in its Settings face (defaults: 300k target, 30k background offset, 30k verbatim tail).",
 	"requires": ["pi.harness"]
 }
