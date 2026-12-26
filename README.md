@@ -1,19 +1,43 @@
 # Compaction policy
 
-A Pi Roam plugin: one global auto-compaction policy for every session and every offered model.
+A Pi Roam plugin: one global auto-compaction policy for every session and every offered model, configurable from the
+**Compaction policy** Settings face.
+
+## Defaults
 
 - working context target: **330k tokens**
 - background compaction starts **30k tokens earlier** (around 300k)
 - the newest **30k tokens** are kept verbatim after a compaction
 - each model's context window is unchanged
 
-For every model the session can use, it computes a `modelOverrides` entry keyed by `provider/modelId` with
-`reserveTokens = contextWindow - 330000`. Durable's blocking threshold is `contextWindow - reserveTokens`, so 1M-token
-models, 500k models such as `grok-4.7`, and 4M models such as `subq-savant-1.4-free` all compact around the same 330k
-working target.
+The Settings face offers presets for the three values:
 
-The policy is contributed through the `pi.harness` settings registry on each session's worker. Models too small to
-hold the 330k target are left on Durable's defaults.
+- **Target tokens:** 200k, 300k, 400k (the current 330k default stays shown until changed)
+- **Background offset:** 20k, 30k, 50k
+- **Keep recent tokens:** 20k, 30k, 50k
+
+A picked value saves at once. **Background offset** is how many tokens *before* the target background compaction
+starts (200k target + 20k offset → background starts at 180k). Values outside the presets remain visible in the picker
+and can be set through the kind's `configure` method.
+
+## How it works
+
+The plugin declares the seeded thing kind `umarahzamy.compaction.policy` (one thing in Pi, no make):
+`contract.ts` holds its state and `configure` method, `server.ts` serves it with `thingServer`, and `web.tsx`
+registers its Settings face with `thingPage` and `LimitRow` preset pickers.
+
+For every model the session can use, `worker.ts` computes a `modelOverrides` entry keyed by `provider/modelId`
+with `reserveTokens = contextWindow - targetTokens`. Durable's blocking threshold is
+`contextWindow - reserveTokens`, so 1M-token models, 500k models such as `grok-4.7`, and 4M models such as
+`subq-savant-1.4-free` all compact around the same target. Models whose context window is not larger than the target
+are left on Durable's defaults.
+
+The worker reads the policy thing through `thingHarness` and `withTicks`, and follows changes with `againWhen`, so a
+change applies to existing session workers as well as new ones. The calculation lives in `policy.ts` and is covered
+by `test/policy.test.ts`.
+
+Compaction replaces only the active context with a summary; the full transcript stays in the session and remains
+searchable through the context tools. Estimates are the harness's token estimates, and cuts are at message boundaries.
 
 ## Install
 
@@ -26,37 +50,7 @@ pi-roam plugin install https://github.com/umarahzamy/pi-roam-compaction
 Or add `https://github.com/umarahzamy/pi-roam-compaction` on the Plugins page. Pi Roam loads the plugin's source
 directly; it has no dependencies beyond Pi Roam itself.
 
-## How it works
-
-`worker.ts` waits for `SessionModels` to complete, reads every offered model, and contributes a `HarnessSettings`
-compaction setting:
-
-```ts
-{
-  enabled: true,
-  backgroundTokens: 30000,
-  keepRecentTokens: 30000,
-  modelOverrides: {
-    "provider/model": {
-      enabled: true,
-      reserveTokens: contextWindow - 330000,
-      backgroundTokens: 30000,
-      keepRecentTokens: 30000,
-    },
-  },
-}
-```
-
-The calculation lives in `policy.ts` and is covered by `test/policy.test.ts`.
-
-Because the model list is read when a session's worker starts, a new provider or model is picked up by new sessions or
-after applying the plugin (which reloads workers and pages). Once a session is already above the target when the policy
-takes effect, Durable compacts at the next request before continuing.
-
-Compaction replaces only the active context with a summary; the full transcript stays in the session and remains
-searchable through the context tools. Estimates are the harness's token estimates, and cuts are at message boundaries.
-
 ## Adjusting
 
-Change `TARGET_TOKENS`, `BACKGROUND_TOKENS`, or `KEEP_RECENT_TOKENS` in `policy.ts`, then apply the plugin. Run the pure
-policy test with `node --test "test/*.test.ts"`.
+Open the Pi workspace's **Settings** face and choose **Compaction policy** under Configuration/Things, then pick the
+target, background offset or keep-recent value. Run the pure policy test with `node --test "test/*.test.ts"`.

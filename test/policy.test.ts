@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BACKGROUND_TOKENS, compactionOverrides, KEEP_RECENT_TOKENS, TARGET_TOKENS } from "../policy.ts";
+import { compactionOverrides, DEFAULT_COMPACTION } from "../policy.ts";
 
 test("computes reserveTokens from each model's context window", () => {
 	const overrides = compactionOverrides([
@@ -9,7 +9,7 @@ test("computes reserveTokens from each model's context window", () => {
 			models: [
 				{ model: "one-million", contextWindow: 1_048_576 },
 				{ model: "five-hundred-k", contextWindow: 500_000 },
-				{ model: "too-small", contextWindow: TARGET_TOKENS },
+				{ model: "too-small", contextWindow: DEFAULT_COMPACTION.targetTokens },
 			],
 		},
 		{
@@ -25,11 +25,37 @@ test("computes reserveTokens from each model's context window", () => {
 	]);
 	assert.deepEqual(overrides["provider-a/one-million"], {
 		enabled: true,
-		reserveTokens: 1_048_576 - TARGET_TOKENS,
-		backgroundTokens: BACKGROUND_TOKENS,
-		keepRecentTokens: KEEP_RECENT_TOKENS,
+		reserveTokens: 1_048_576 - DEFAULT_COMPACTION.targetTokens,
+		backgroundTokens: DEFAULT_COMPACTION.backgroundTokens,
+		keepRecentTokens: DEFAULT_COMPACTION.keepRecentTokens,
 	});
 	assert.equal(overrides["provider-a/five-hundred-k"]?.reserveTokens, 170_000);
-	assert.equal(overrides["provider-b/large"]?.reserveTokens, 4_194_304 - TARGET_TOKENS);
+	assert.equal(overrides["provider-b/large"]?.reserveTokens, 4_194_304 - DEFAULT_COMPACTION.targetTokens);
 	assert.equal(overrides["provider-a/too-small"], undefined);
+});
+
+test("applies custom target, background offset and verbatim tail", () => {
+	const policy = { targetTokens: 400_000, backgroundTokens: 20_000, keepRecentTokens: 50_000 };
+	const overrides = compactionOverrides(
+		[
+			{
+				provider: "provider-a",
+				models: [
+					{ model: "five-hundred-k", contextWindow: 500_000 },
+					{ model: "four-hundred-k", contextWindow: 400_000 },
+					{ model: "one-million", contextWindow: 1_000_000 },
+				],
+			},
+		],
+		policy,
+	);
+
+	assert.equal(overrides["provider-a/four-hundred-k"], undefined);
+	assert.equal(overrides["provider-a/five-hundred-k"]?.reserveTokens, 100_000);
+	assert.deepEqual(overrides["provider-a/one-million"], {
+		enabled: true,
+		reserveTokens: 600_000,
+		backgroundTokens: 20_000,
+		keepRecentTokens: 50_000,
+	});
 });

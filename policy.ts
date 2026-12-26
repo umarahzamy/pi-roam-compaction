@@ -1,11 +1,23 @@
 // The compaction policy, kept pure so it can be tested without a Pi Roam worker.
 
-/** Target working context in tokens: compact when the context reaches this size. */
-export const TARGET_TOKENS = 330_000;
-/** Start background compaction this many tokens before the blocking threshold. */
-export const BACKGROUND_TOKENS = 30_000;
-/** Keep the newest this many tokens verbatim after compaction. */
-export const KEEP_RECENT_TOKENS = 30_000;
+/** The settings a compaction policy applies: target, background offset and verbatim tail, in tokens. */
+export type CompactionPolicy = {
+	readonly targetTokens: number;
+	readonly backgroundTokens: number;
+	readonly keepRecentTokens: number;
+};
+
+/** The policy used before the Compaction policy thing is read. */
+export const DEFAULT_COMPACTION: CompactionPolicy = {
+	targetTokens: 330_000,
+	backgroundTokens: 30_000,
+	keepRecentTokens: 30_000,
+};
+
+/** Compatibility aliases for the original defaults. */
+export const TARGET_TOKENS = DEFAULT_COMPACTION.targetTokens;
+export const BACKGROUND_TOKENS = DEFAULT_COMPACTION.backgroundTokens;
+export const KEEP_RECENT_TOKENS = DEFAULT_COMPACTION.keepRecentTokens;
 
 /** The provider/model shape read from `SessionModels.list`. */
 export type ModelRows = readonly {
@@ -23,18 +35,21 @@ export type TokenPolicy = {
 
 /**
  * Build per-model overrides: Durable's blocking threshold is `contextWindow - reserveTokens`, so each model gets
- * `reserveTokens = contextWindow - TARGET_TOKENS`. Models that cannot hold `TARGET_TOKENS` are left to the defaults.
+ * `reserveTokens = contextWindow - targetTokens`. Models that cannot hold the target are left to the defaults.
  */
-export function compactionOverrides(rows: ModelRows): Record<string, TokenPolicy> {
+export function compactionOverrides(
+	rows: ModelRows,
+	policy: CompactionPolicy = DEFAULT_COMPACTION,
+): Record<string, TokenPolicy> {
 	const overrides: Record<string, TokenPolicy> = {};
 	for (const provider of rows) {
 		for (const model of provider.models) {
-			if (model.contextWindow <= TARGET_TOKENS) continue;
+			if (model.contextWindow <= policy.targetTokens) continue;
 			overrides[`${provider.provider}/${model.model}`] = {
 				enabled: true,
-				reserveTokens: model.contextWindow - TARGET_TOKENS,
-				backgroundTokens: BACKGROUND_TOKENS,
-				keepRecentTokens: KEEP_RECENT_TOKENS,
+				reserveTokens: model.contextWindow - policy.targetTokens,
+				backgroundTokens: policy.backgroundTokens,
+				keepRecentTokens: policy.keepRecentTokens,
 			};
 		}
 	}

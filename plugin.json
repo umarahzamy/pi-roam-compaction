@@ -1,8 +1,8 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "umarahzamy.compaction",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"title": "Compaction policy",
-	"description": "Global auto-compaction policy: compact around 330k tokens for every offered model, start background compaction at 300k, and keep the newest 30k tokens verbatim.",
+	"description": "Global auto-compaction policy, configurable in its Settings face (defaults: 330k target, 30k background offset, 30k verbatim tail).",
 	"requires": ["pi.harness"]
 }

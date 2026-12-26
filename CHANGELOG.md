@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0]
+
+### Added
+
+- A **Compaction policy** Settings face backed by the seeded `umarahzamy.compaction.policy` thing, with preset
+  pickers for:
+  - target tokens: 200k / 300k / 400k
+  - background offset: 20k / 30k / 50k
+  - keep-recent tokens: 20k / 30k / 50k
+- Session workers follow the policy thing's values live through `thingHarness`, and the current 330k / 30k / 30k
+  defaults remain unchanged until edited.
+
+### Changed
+
+- Refactored the compaction calculation in `policy.ts` to take the target, background offset and keep-recent values
+  as a policy object.
+
 ## [0.1.0]
 
 ### Added
