@@ -53,4 +53,17 @@ directly; it has no dependencies beyond Pi Roam itself.
 ## Adjusting
 
 Open the Pi workspace's **Settings** face and choose **Compaction policy** under Configuration/Things, then pick the
-target, background offset or keep-recent value. Run the pure policy test with `node --test "test/*.test.ts"`.
+target, background offset or keep-recent value.
+
+## Develop
+
+Use Node.js 26.15.1 or newer:
+
+```sh
+npm install --ignore-scripts
+npm test
+npm run check
+```
+
+See [AGENTS.md](AGENTS.md) for repository rules and [docs/policy.md](docs/policy.md) for the full contract and worker
+calculation.
